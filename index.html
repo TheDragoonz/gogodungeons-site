@@ -95,10 +95,10 @@
   .frame::before, .frame::after { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; z-index: 2;
     background: radial-gradient(circle at 35% 35%, #d9d2c3, #6a6257 70%); top: -9px; left: -9px; box-shadow: 0 1px 0 rgba(0,0,0,.6); }
   .frame::after { left: auto; right: -9px; }
-  .trailer { width: min(960px, 92vw); aspect-ratio: 16/9; animation: rise .9s cubic-bezier(.2,.8,.2,1) both .9s; overflow: hidden; }
+  .trailer { width: min(960px, 92vw); aspect-ratio: 16/9; animation: rise .9s cubic-bezier(.2,.8,.2,1) both 1.2s; overflow: hidden; }
   .trailer iframe, .trailer video { width: 100%; height: 100%; border: 0; display: block; border-radius: 4px; }
-  .cta { display: flex; gap: 16px; margin-top: 34px; flex-wrap: wrap; justify-content: center; animation: rise .8s ease-out both 1.2s; }
-  .scroll { margin-top: 30px; color: var(--muted); font-size: 19px; animation: bob 1.8s ease-in-out infinite; }
+  .cta { display: flex; gap: 16px; margin: 0 0 34px; align-items: flex-start; flex-wrap: wrap; justify-content: center; animation: rise .8s ease-out both 1.2s; }
+  .scroll { margin-top: 26px; color: var(--muted); font-size: 19px; animation: bob 1.8s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(6px); opacity: .6; } }
 
   /* ---- sections ---- */
@@ -187,6 +187,21 @@
   .chg s { color: #9a6b4a; }
   .chg .up { color: #2f7a2a; font-weight: 600; } .chg .down { color: var(--red); font-weight: 600; }
 
+  .dlwrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .btn.big { font-size: 57px; padding: 12px 30px 6px; display: inline-flex; align-items: center; gap: 14px; }
+  .btn .win { font-family: 'Segoe UI Symbol', 'Pridi', sans-serif; font-size: 30px; line-height: 1; transform: translateY(-3px); }
+  .btn.dl.off { filter: grayscale(.8) brightness(.8); pointer-events: none; }
+  .dlinfo { font-size: 13px; color: var(--muted); min-height: 18px; }
+  .nav .btn.dl { margin-right: 6px; }
+  .modal { position: fixed; inset: 0; z-index: 40; background: rgba(10,6,3,.7); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .25s; backdrop-filter: blur(3px); }
+  .modal.on { opacity: 1; pointer-events: auto; }
+  .modal .sheet { width: min(520px, 92vw); background: var(--parchment); color: var(--ink); border: 6px solid var(--frame); border-radius: 10px; padding: 24px 28px;
+    box-shadow: inset 0 0 0 2px var(--frame-hi), 0 10px 0 var(--wood-dark), 0 20px 60px rgba(0,0,0,.6); transform: translateY(20px) scale(.96); transition: transform .35s cubic-bezier(.2,1.3,.3,1); text-align: left; }
+  .modal.on .sheet { transform: none; }
+  .modal h3 { font-family: 'SilverThai', Pridi, monospace; font-weight: normal; font-size: 57px; line-height: .85; color: var(--red-dark); margin: 0 0 12px; text-align: center; }
+  .modal ol { margin: 0 0 12px; padding-left: 22px; line-height: 1.7; }
+  .modal .note { font-size: 13px; color: var(--ink-soft); margin: 0 0 16px; }
+  .modal .btn { display: block; text-align: center; }
   .final { text-align: center; padding: 110px 18px 60px; }
   .final img.logo { width: min(420px, 80vw); image-rendering: pixelated; filter: drop-shadow(0 0 30px rgba(255,160,60,.35)); }
   footer { text-align: center; color: #8a6a48; font-size: 12px; padding: 20px 10px 40px; line-height: 1.8; }
@@ -216,17 +231,21 @@
   </div>
   <div class="sp"></div>
   <div class="lang" id="lang"><div class="m"></div><button class="on" onclick="setLang('th')">TH</button><button onclick="setLang('en')">EN</button></div>
+  <a class="btn small gold dl" href="#" data-dl data-k="nav_dl"></a>
   <a class="btn small" href="account.html" data-k="login"></a>
 </nav>
 
 <header class="top" id="trailer">
   <img class="logo" src="assets/logo.png" alt="GO! GO! DUNGEONS! REMASTERED">
   <p class="tagline" data-k="tagline"></p>
-  <div class="frame trailer" id="player"></div>
   <div class="cta">
-    <a class="btn gold" href="#features" data-k="cta_more"></a>
+    <div class="dlwrap">
+      <a class="btn gold big dl" href="#" data-dl><span class="win">⊞</span><span data-k="cta_dl"></span></a>
+      <div class="dlinfo" data-dlinfo></div>
+    </div>
     <a class="btn" href="account.html" data-k="cta_account"></a>
   </div>
+  <div class="frame trailer" id="player"></div>
   <div class="scroll px">▼</div>
 </header>
 
@@ -257,7 +276,26 @@
   <img class="logo reveal" src="assets/logo.png" alt="">
   <h2 class="reveal" style="margin-top:20px" data-k="final_h"></h2>
   <p class="lead reveal" data-k="final_lead"></p>
-  <a class="btn gold reveal" href="account.html" data-k="cta_account"></a>
+  <div class="cta reveal" style="animation:none">
+    <div class="dlwrap">
+      <a class="btn gold big dl" href="#" data-dl><span class="win">⊞</span><span data-k="cta_dl"></span></a>
+      <div class="dlinfo" data-dlinfo></div>
+    </div>
+    <a class="btn" href="account.html" data-k="cta_account"></a>
+  </div>
+</div>
+<div class="modal" id="dlmodal" onclick="if (event.target === this) closeDl()">
+  <div class="sheet">
+    <h3 data-k="dl_h"></h3>
+    <ol>
+      <li data-k="dl_1"></li>
+      <li data-k="dl_2"></li>
+      <li data-k="dl_3"></li>
+      <li data-k="dl_4"></li>
+    </ol>
+    <p class="note" data-k="dl_note"></p>
+    <a class="btn small" href="#" onclick="closeDl(); return false" data-k="dl_ok"></a>
+  </div>
 </div>
 <footer>
   <img src="assets/byline.png" alt="by TheDragoonz" style="height:32px;image-rendering:pixelated"><br>
@@ -273,7 +311,17 @@ const T = {
   login: ['เข้าสู่ระบบ', 'Log in'],
   tagline: ['การ์ดโร้คไลก์ที่ต้องลงทุนก่อนทุกไฟต์ เลือกฮีโร่ สร้างเด็ค ซื้อขายในตลาด แล้วดิ่งลงไปให้ลึกที่สุด',
             'A deck-building roguelike where you invest your gold before every fight. Pick a hero, build a deck, play the market, and go as deep as you dare.'],
-  cta_more: ['ดูเพิ่มเติม', 'Learn more'], cta_account: ['สร้างบัญชีผู้เล่น', 'Create an account'],
+  cta_more: ['ดูเพิ่มเติม', 'Learn more'],
+  nav_dl: ['ดาวน์โหลด', 'Download'], cta_dl: ['ดาวน์โหลดเกม', 'Download'],
+  dl_soon: ['เร็ว ๆ นี้', 'Coming soon'],
+  dl_info: ['Launcher v%l · เกมเวอร์ชัน %g · Windows 10/11', 'Launcher v%l · game %g · Windows 10/11'],
+  dl_h: ['กำลังดาวน์โหลด…', 'Downloading…'],
+  dl_1: ['ย้าย GoGoDungeonsLauncher.exe ไปไว้ในโฟลเดอร์ของมันเอง เช่น Documents\\GoGoDungeons (เกมจะติดตั้งในโฟลเดอร์ Game ข้าง ๆ ตัว Launcher)', 'Move GoGoDungeonsLauncher.exe into a folder of its own, e.g. Documents\\GoGoDungeons (the game installs into a Game folder next to it)'],
+  dl_2: ['ดับเบิลคลิกเปิด ถ้า Windows ขึ้นว่า "Windows protected your PC" ให้กด More info → Run anyway', 'Double-click it. If Windows says "Windows protected your PC", click More info → Run anyway'],
+  dl_3: ['เข้าสู่ระบบด้วยบัญชีเดียวกับเว็บนี้ (ยังไม่มี? สมัครที่ปุ่ม สร้างบัญชีผู้เล่น)', 'Log in with your account from this website (none yet? use Create an account)'],
+  dl_4: ['กด ติดตั้งเกม รอโหลดเสร็จ แล้วกด เริ่มเกม', 'Press Install, wait for it, then Start game'],
+  dl_note: ['ครั้งต่อไปเปิดจาก Launcher ได้เลย มีเวอร์ชันใหม่จะอัปเดตให้เอง', 'From now on start from the launcher: it updates the game by itself'],
+  dl_ok: ['เข้าใจแล้ว', 'Got it'], cta_account: ['สร้างบัญชีผู้เล่น', 'Create an account'],
   features_h: ['จุดเด่นของเกม', 'Features'], features_lead: ['การ์ด ตลาดหุ้น และดันเจี้ยนที่ลึกลงไปเรื่อย ๆ', 'Cards, a stock market, and a dungeon that keeps going down.'],
   heroes_h: ['9 ฮีโร่', '9 Heroes'], heroes_lead: ['แต่ละคนมีการ์ดและสไตล์การเล่นของตัวเอง', 'Each with their own cards and way to play.'],
   patches_h: ['ประวัติแพตช์', 'Patch History'], patches_lead: ['จากฮีโร่คนเดียวในเวอร์ชัน 1.0 สู่ Remastered คลิกเวอร์ชันเพื่อดูว่ามีอะไรใหม่', 'From one hero in 1.0 to Remastered. Click a version to see what it brought.'],
@@ -325,6 +373,7 @@ function setLang(l) {
   document.querySelectorAll('[data-k]').forEach((el) => { el.textContent = t(el.dataset.k); });
   renderFeatures(); renderHero(heroAt, 0); renderPatch(patchAt, 0);
   moveNavMark();
+  if (typeof paintDownload === 'function') paintDownload();
 }
 
 // ---- trailer: YouTube when set in config.js, otherwise the local file ----
@@ -465,8 +514,33 @@ addEventListener('click', (e) => {
   }
 });
 
+// ---- download: the launcher link comes from the Sheet (LAUNCHER_URL), else config.js ----
+const DL = { url: (window.SITE && SITE.DOWNLOAD_URL) || '', launcher: '', game: '' };
+function paintDownload() {
+  document.querySelectorAll('[data-dl]').forEach((a) => { a.href = DL.url || '#'; a.classList.toggle('off', !DL.url); });
+  document.querySelectorAll('[data-dlinfo]').forEach((d) => {
+    d.textContent = !DL.url ? t('dl_soon') : (DL.launcher && DL.game ? t('dl_info').replace('%l', DL.launcher).replace('%g', DL.game) : 'Windows 10/11');
+  });
+}
+document.querySelectorAll('[data-dl]').forEach((a) => a.addEventListener('click', (e) => {
+  if (!DL.url) { e.preventDefault(); return; }
+  setTimeout(() => document.getElementById('dlmodal').classList.add('on'), 300);
+}));
+function closeDl() { document.getElementById('dlmodal').classList.remove('on'); }
+if (window.SITE && SITE.API_URL && SITE.API_URL.indexOf('PASTE') < 0) {
+  fetch(SITE.API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'launcher_info' }) })
+    .then((r) => r.json()).then((r) => {
+      if (!r || !r.ok) return;
+      if (r.launcher && r.launcher.url) DL.url = r.launcher.url;
+      DL.launcher = (r.launcher && r.launcher.version) || '';
+      DL.game = (r.game && r.game.version) || '';
+      paintDownload();
+    }).catch(() => {});
+}
+
 renderPicker(); renderLine();
 setLang(lang);
+paintDownload();
 observe();
 heroTimer = setInterval(nextHero, 6000);
 addEventListener('resize', () => { moveNavMark(); renderPatch(patchAt, 0); });
