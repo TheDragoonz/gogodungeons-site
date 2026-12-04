@@ -189,7 +189,7 @@
 
   .dlwrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .btn.big { font-size: 57px; padding: 12px 30px 6px; display: inline-flex; align-items: center; gap: 14px; }
-  .btn .win { font-family: 'Segoe UI Symbol', 'Pridi', sans-serif; font-size: 30px; line-height: 1; transform: translateY(-3px); }
+  .btn .win { width: 26px; height: 26px; fill: currentColor; flex: none; transform: translateY(-3px); shape-rendering: crispEdges; }
   .btn.dl.off { filter: grayscale(.8) brightness(.8); pointer-events: none; }
   .dlinfo { font-size: 13px; color: var(--muted); min-height: 18px; }
   .nav .btn.dl { margin-right: 6px; }
@@ -240,7 +240,7 @@
   <p class="tagline" data-k="tagline"></p>
   <div class="cta">
     <div class="dlwrap">
-      <a class="btn gold big dl" href="#" data-dl><span class="win">⊞</span><span data-k="cta_dl"></span></a>
+      <a class="btn gold big dl" href="#" data-dl><svg class="win" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="0" width="7" height="7"/><rect x="9" y="0" width="7" height="7"/><rect x="0" y="9" width="7" height="7"/><rect x="9" y="9" width="7" height="7"/></svg><span data-k="cta_dl"></span></a>
       <div class="dlinfo" data-dlinfo></div>
     </div>
     <a class="btn" href="account.html" data-k="cta_account"></a>
@@ -278,7 +278,7 @@
   <p class="lead reveal" data-k="final_lead"></p>
   <div class="cta reveal" style="animation:none">
     <div class="dlwrap">
-      <a class="btn gold big dl" href="#" data-dl><span class="win">⊞</span><span data-k="cta_dl"></span></a>
+      <a class="btn gold big dl" href="#" data-dl><svg class="win" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="0" width="7" height="7"/><rect x="9" y="0" width="7" height="7"/><rect x="0" y="9" width="7" height="7"/><rect x="9" y="9" width="7" height="7"/></svg><span data-k="cta_dl"></span></a>
       <div class="dlinfo" data-dlinfo></div>
     </div>
     <a class="btn" href="account.html" data-k="cta_account"></a>
