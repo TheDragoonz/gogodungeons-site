@@ -4,5 +4,5 @@ window.SITE = {
   API_URL: 'https://script.google.com/macros/s/AKfycbw_mFHmEFdE-5TfNUIwa2eI6tND5QdSoAtFFuBmDMIGaYZC8_-hzzN8ALjP2Ebhdikwag/exec',
   // YouTube: the part after v= in the video link (e.g. dQw4w9WgXcQ).
   // Empty = play assets/trailer.mp4 instead.
-  YOUTUBE_ID: '',
+  YOUTUBE_ID: 'RbmcfvPzJ2s',
 };
