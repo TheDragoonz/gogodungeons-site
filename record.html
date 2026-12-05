@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>บันทึกการผจญภัย · GO! GO! DUNGEONS!</title>
+<meta name="description" content="บันทึกการผจญภัยใน GO! GO! DUNGEONS! REMASTERED">
+<meta property="og:title" content="บันทึกการผจญภัย · GO! GO! DUNGEONS!">
+<meta property="og:image" content="assets/shots/og.jpg">
+<link rel="icon" href="assets/crystal.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pridi:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  @font-face { font-family: 'SilverThai'; src: url(assets/silver.woff2) format('woff2'); font-display: block; }
+  :root {
+    --wood-dark: #1e120a; --wood: #3a2414; --wood-light: #5b3a1e;
+    --frame: #7a4d26; --frame-hi: #b07a3e;
+    --parchment: #f1dfbb; --ink: #3a2213; --ink-soft: #6b4a2f;
+    --gold: #f2c14e; --gold-dark: #b8741f; --red: #b4372a; --red-dark: #7a1f17;
+    --cream: #f6e7c8; --muted: #c7a77a; --ice: #9fe2ff; --green: #8fd16a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: 'Pridi', Tahoma, serif; color: var(--cream); background: #160d07; overflow-x: hidden; min-height: 100vh; }
+  img.px { image-rendering: pixelated; }
+  .px, h1, h2, .btn, .num, .tag, .hname, .nav a {
+    font-family: 'SilverThai', 'Pridi', monospace; font-weight: normal; -webkit-font-smoothing: none; }
+  .hall { position: fixed; inset: 0; z-index: -3; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(255,170,80,.22), transparent 50%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 2px, transparent 2px 36px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.15) 0 2px, transparent 2px 72px),
+      linear-gradient(180deg, #2b1a10, #140b06); }
+  .torch { position: fixed; top: 18%; width: 50vmax; height: 50vmax; margin: -25vmax; border-radius: 50%; z-index: -2; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,150,60,.18), rgba(255,110,30,.05) 40%, transparent 65%); animation: flicker 3.2s infinite; }
+  .torch.l { left: 0; } .torch.r { left: 100%; animation-delay: -1.3s; }
+  @keyframes flicker { 0%,100% { opacity: .85; } 25% { opacity: 1; } 55% { opacity: .7; } }
+
+  .nav { position: sticky; top: 0; z-index: 20; height: 58px; display: flex; align-items: center; gap: 18px; padding: 0 20px;
+    background: linear-gradient(180deg, rgba(20,12,6,.94), rgba(20,12,6,.8)); border-bottom: 2px solid rgba(176,122,62,.35); backdrop-filter: blur(6px); }
+  .nav .mini { height: 34px; image-rendering: pixelated; }
+  .nav a { color: var(--muted); text-decoration: none; font-size: 34px; line-height: 1; padding-top: 4px; transition: color .2s; }
+  .nav a:hover { color: var(--cream); }
+  .nav .sp { flex: 1; }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 26px 18px 60px; }
+  .panel { background: linear-gradient(180deg, rgba(58,36,20,.92), rgba(36,22,12,.92)); border: 2px solid var(--frame); border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,220,160,.12), 0 10px 30px rgba(0,0,0,.35); padding: 20px 22px; margin-bottom: 18px;
+    opacity: 0; transform: translateY(14px); animation: rise .5s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  h2 { font-size: 40px; line-height: .9; margin: 0 0 14px; color: var(--gold); text-shadow: 0 2px 0 rgba(0,0,0,.4); display: flex; align-items: center; gap: 10px; }
+  h2 small { font-family: 'Pridi', serif; font-size: 14px; color: var(--muted); font-weight: 400; }
+
+  /* the profile card */
+  .prof { display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; position: relative; overflow: hidden; }
+  .prof::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 12% 50%, rgba(242,193,78,.18), transparent 55%); pointer-events: none; }
+  .portrait { width: 128px; height: 128px; border-radius: 16px; border: 3px solid var(--frame-hi); background: radial-gradient(circle at 50% 60%, #6b4524, #2a190d);
+    display: grid; place-items: center; box-shadow: inset 0 0 20px rgba(0,0,0,.5), 0 0 0 4px rgba(0,0,0,.25); position: relative; }
+  .portrait img { width: 104px; height: 104px; image-rendering: pixelated; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+  .pname { font-family: 'SilverThai', 'Pridi', monospace; font-size: 64px; line-height: .8; color: #fff3d6; text-shadow: 0 3px 0 rgba(0,0,0,.45); word-break: break-word; }
+  .pmeta { color: var(--muted); font-size: 15px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .pmeta b { color: var(--cream); font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.28); border: 1px solid rgba(176,122,62,.5); border-radius: 999px; padding: 4px 12px 4px 8px; font-size: 14px; }
+  .chip img { width: 20px; height: 20px; image-rendering: pixelated; }
+  .chip.live { border-color: rgba(143,209,106,.7); color: #c9f3ae; }
+  .chip.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .owner { text-align: right; }
+  .crys { display: inline-flex; align-items: center; gap: 8px; font-family: 'SilverThai', monospace; font-size: 48px; line-height: .8; color: var(--ice); text-shadow: 0 0 14px rgba(159,226,255,.45); }
+  .crys img { width: 32px; height: 32px; image-rendering: pixelated; }
+
+  /* share */
+  .share { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .share .txt { flex: 1; min-width: 220px; color: var(--muted); font-size: 14px; }
+  .share .txt b { color: var(--cream); font-size: 16px; display: block; margin-bottom: 2px; }
+  .toggle { width: 58px; height: 30px; border-radius: 999px; background: #2a1a0e; border: 2px solid var(--frame); position: relative; cursor: pointer; transition: background .25s; flex: none; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform .3s cubic-bezier(.3,1.4,.4,1), background .25s; }
+  .toggle.on { background: #3d5a22; border-color: #6f9a3d; }
+  .toggle.on::after { transform: translateX(28px); background: #d8f5be; }
+  .toggle.busy { opacity: .5; pointer-events: none; }
+  .link { display: none; width: 100%; gap: 8px; }
+  .link.show { display: flex; }
+  .link input { flex: 1; min-width: 0; background: rgba(0,0,0,.35); border: 1px solid var(--frame); border-radius: 8px; color: var(--cream); font: inherit; font-size: 14px; padding: 8px 10px; }
+  .btn { display: inline-block; font-size: 26px; line-height: .9; padding: 8px 16px 5px; color: #fff6e2; text-decoration: none; cursor: pointer; border: 3px solid var(--red-dark); border-radius: 8px;
+    text-shadow: 0 2px 0 rgba(0,0,0,.35); background: linear-gradient(180deg, #c9503e, var(--red) 55%, #9c2c21);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 4px 0 var(--red-dark); transition: transform .08s, filter .15s; white-space: nowrap; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.25), 0 1px 0 var(--red-dark); }
+  .btn.gold { background: linear-gradient(180deg, #ffd36b, var(--gold) 55%, #d69a2a); border-color: var(--gold-dark); color: var(--ink); text-shadow: none; box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 0 4px 0 var(--gold-dark); }
+
+  /* overview tiles */
+  .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .tile { background: rgba(0,0,0,.25); border: 1px solid rgba(176,122,62,.4); border-radius: 10px; padding: 12px 10px 10px; text-align: center; position: relative; overflow: hidden; }
+  .tile img { width: 28px; height: 28px; image-rendering: pixelated; display: block; margin: 0 auto 4px; }
+  .tile .num { font-size: 46px; line-height: .8; color: #fff3d6; display: block; }
+  .tile .num small { font-size: 26px; color: var(--muted); }
+  .tile .k { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* difficulties */
+  .diffs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .diff { border-radius: 12px; padding: 14px 16px; border: 2px solid; position: relative; overflow: hidden; }
+  .diff.intern { border-color: #5f8a3a; background: linear-gradient(160deg, rgba(95,138,58,.25), rgba(0,0,0,.2)); }
+  .diff.investor { border-color: #b07a3e; background: linear-gradient(160deg, rgba(242,193,78,.18), rgba(0,0,0,.2)); }
+  .diff.tycoon { border-color: #a0362a; background: linear-gradient(160deg, rgba(180,55,42,.28), rgba(0,0,0,.2)); }
+  .diff.locked { filter: grayscale(1) brightness(.6); }
+  .diff .hname { font-size: 36px; line-height: .9; display: flex; justify-content: space-between; align-items: baseline; }
+  .diff .hname span { font-family: 'Pridi', serif; font-size: 12px; color: var(--muted); }
+  .diff dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 10px 0 0; font-size: 14px; }
+  .diff dt { color: var(--muted); } .diff dd { margin: 0; text-align: right; font-weight: 500; }
+  .lockmark { position: absolute; right: 12px; bottom: 8px; font-size: 13px; color: var(--muted); }
+
+  /* classes */
+  .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cls { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; background: rgba(0,0,0,.25); border: 1px solid rgba(176,122,62,.4);
+    border-radius: 12px; padding: 10px 12px; position: relative; transition: transform .2s, border-color .2s; }
+  .cls:hover { transform: translateY(-2px); border-color: var(--frame-hi); }
+  .cls.fav { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 18px rgba(242,193,78,.25); }
+  .cls .face { width: 64px; height: 64px; border-radius: 10px; background: radial-gradient(circle at 50% 60%, #5b3a1e, #24160b); display: grid; place-items: center; }
+  .cls .face img { width: 56px; height: 56px; image-rendering: pixelated; }
+  .cls .hname { font-size: 30px; line-height: .85; display: flex; align-items: center; gap: 6px; }
+  .badge { width: 18px; height: 22px; image-rendering: pixelated; }
+  .bar { height: 8px; border-radius: 4px; background: rgba(0,0,0,.45); margin: 6px 0 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #d69a2a, var(--gold)); box-shadow: 0 0 8px rgba(242,193,78,.5); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+  .bar.full i { background: linear-gradient(90deg, #ffd36b, #fff1b3); }
+  .cls .sub { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+  .favtag { position: absolute; top: -9px; right: 10px; background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+
+  /* recent runs */
+  .runs { display: flex; flex-direction: column; gap: 8px; }
+  .run { display: grid; grid-template-columns: 44px 1.5fr 1fr 1fr auto; gap: 12px; align-items: center; background: rgba(0,0,0,.22); border-radius: 10px; padding: 8px 12px; border-left: 4px solid #6b4a2f; }
+  .run.win { border-left-color: var(--green); } .run.defeated { border-left-color: var(--red); } .run.bankrupt { border-left-color: #8a6a3a; }
+  .run img { width: 40px; height: 40px; image-rendering: pixelated; }
+  .run .who { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .run .who small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+  .run .c { font-size: 14px; } .run .c small { display: block; color: var(--muted); font-size: 11.5px; }
+  .tag { white-space: nowrap; font-size: 22px; line-height: 1; padding: 4px 10px 1px; border-radius: 6px; text-align: center; }
+  .tag.win { background: rgba(143,209,106,.18); color: #c9f3ae; } .tag.defeated { background: rgba(180,55,42,.25); color: #ffb3a6; } .tag.bankrupt { background: rgba(176,122,62,.25); color: #f1d29e; }
+
+  .runes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .rune { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,.25); border-radius: 12px; padding: 12px; border: 1px solid rgba(176,122,62,.35); }
+  .gem { width: 34px; height: 34px; transform: rotate(45deg); border-radius: 6px; flex: none; box-shadow: inset -4px -4px 0 rgba(0,0,0,.25), inset 3px 3px 0 rgba(255,255,255,.35); }
+  .gem.fury { background: #d9483a; } .gem.insight { background: #4aa3e0; } .gem.life { background: #5fbf4a; }
+  .rune.eq { border-color: var(--gold); }
+  .pips { display: flex; gap: 4px; margin-top: 4px; } .pips i { width: 12px; height: 6px; border-radius: 2px; background: rgba(255,255,255,.12); } .pips i.on { background: var(--gold); }
+
+  .two { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+  .center { text-align: center; padding: 50px 20px; }
+  .center .px { font-size: 52px; color: var(--gold); line-height: .9; }
+  .center p { color: var(--muted); max-width: 420px; margin: 10px auto 20px; }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
+  .loading { display: grid; place-items: center; height: 50vh; }
+  .loading img { width: 48px; image-rendering: pixelated; animation: spin 1s steps(8) infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 30px); opacity: 0; background: #2a1a0e; border: 2px solid var(--gold); color: var(--cream);
+    border-radius: 10px; padding: 8px 16px; transition: all .3s; z-index: 50; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .foot { text-align: center; color: rgba(199,167,122,.6); font-size: 12px; padding: 10px 0 30px; }
+
+  @media (max-width: 860px) {
+    .tiles { grid-template-columns: repeat(3, 1fr); }
+    .classes { grid-template-columns: repeat(2, 1fr); }
+    .diffs, .runes, .two { grid-template-columns: 1fr; }
+    .prof { grid-template-columns: auto 1fr; }
+    .owner { grid-column: 1 / -1; text-align: left; }
+    .run { grid-template-columns: 36px 1fr auto auto; gap: 8px; } .run .c.hide-s { display: none; }
+  }
+  @media (max-width: 520px) {
+    .classes { grid-template-columns: 1fr; }
+    .portrait { width: 92px; height: 92px; } .portrait img { width: 76px; height: 76px; }
+    .pname { font-size: 46px; }
+  }
+</style>
+</head>
+<body>
+<div class="hall"></div><div class="torch l"></div><div class="torch r"></div>
+<nav class="nav">
+  <a href="index.html"><img class="mini" src="assets/logo.png" alt="GO! GO! DUNGEONS!"></a>
+  <a href="index.html">หน้าหลัก</a>
+  <div class="sp"></div>
+  <a href="account.html" id="nav-acc">บัญชี</a>
+</nav>
+<main class="wrap" id="app"><div class="loading"><img src="assets/crystal.png" alt=""></div></main>
+<div class="toast" id="toast"></div>
+<div class="foot">© GO! GO! DUNGEONS! · by TheDragoonz</div>
+
+<script>
+const DATA = {"heroes": [{"id": "warrior", "img": "assets/heroes/warrior.png", "name": {"en": "Warrior", "th": "นักรบ"}}, {"id": "wizard", "img": "assets/heroes/wizard.png", "name": {"en": "Wizard", "th": "พ่อมด"}}, {"id": "assasin", "img": "assets/heroes/assasin.png", "name": {"en": "Assasin", "th": "นักฆ่า"}}, {"id": "berserker", "img": "assets/heroes/berserker.png", "name": {"en": "Berserker", "th": "เบอร์เซิร์กเกอร์"}}, {"id": "cleric", "img": "assets/heroes/cleric.png", "name": {"en": "Cleric", "th": "นักบวช"}}, {"id": "oracle", "img": "assets/heroes/oracle.png", "name": {"en": "Oracle", "th": "ผู้หยั่งรู้"}}, {"id": "vampire", "img": "assets/heroes/vampire.png", "name": {"en": "Vampire", "th": "แวมไพร์"}}, {"id": "banker", "img": "assets/heroes/banker.png", "name": {"en": "Banker", "th": "นายธนาคาร"}}, {"id": "runesmith", "img": "assets/heroes/runesmith.png", "name": {"en": "Runesmith", "th": "นักสลักรูน"}}]};
+const HEROES = {};
+DATA.heroes.forEach(function (h) { HEROES[h.id] = h; });
+const DIFF = { intern: 'เด็กฝึกงาน', investor: 'นักลงทุน', tycoon: 'เจ้าสัว' };
+const RESULT = { win: 'ชนะ', defeated: 'พ่ายแพ้', bankrupt: 'ล้มละลาย' };
+const RUNE = { fury: ['โทสะ', 'ดาเมจเพิ่ม'], insight: ['ปัญญา', 'จั่วการ์ดและมานา'], life: ['ชีวิต', 'โล่และฟื้นพลัง'] };
+const ERR = { NOT_FOUND: 'ไม่พบโปรไฟล์นี้ หรือเจ้าของปิดลิงก์สาธารณะไว้', SESSION_EXPIRED: 'หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่', SERVER: 'เซิร์ฟเวอร์มีปัญหา ลองใหม่อีกครั้ง' };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function heroName(id) { return HEROES[id] ? HEROES[id].name.th : id; }
+function heroImg(id) { return HEROES[id] ? HEROES[id].img : 'assets/crystal.png'; }
+function fmt(n) { return Number(n || 0).toLocaleString('th-TH'); }
+function money(n) { n = Number(n || 0); return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : fmt(n); }
+function date(v, withTime) {
+  const d = typeof v === 'number' ? new Date(v * 1000) : new Date(v);
+  if (isNaN(d)) return '-';
+  const o = { day: 'numeric', month: 'short', year: 'numeric' };
+  if (withTime) { o.hour = '2-digit'; o.minute = '2-digit'; }
+  return d.toLocaleDateString('th-TH', o);
+}
+function ago(v) {
+  const d = typeof v === 'number' ? v * 1000 : Date.parse(v);
+  if (!d) return '';
+  const m = Math.round((Date.now() - d) / 60000);
+  if (m < 1) return 'เมื่อสักครู่';
+  if (m < 60) return m + ' นาทีที่แล้ว';
+  if (m < 1440) return Math.round(m / 60) + ' ชั่วโมงที่แล้ว';
+  if (m < 43200) return Math.round(m / 1440) + ' วันที่แล้ว';
+  return date(v);
+}
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('show'); }, 2200); }
+
+function call(action, p) {
+  return fetch(SITE.API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({}, p || {}, { action: action })) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { return { ok: false, error: 'SERVER' }; });
+}
+const store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } } };
+
+const params = new URLSearchParams(location.search);
+const shareId = params.get('id');
+let owner = false, P = null;
+
+(async function () {
+  let r;
+  if (shareId) {
+    r = await call('profile_public', { id: shareId });
+  } else {
+    const token = store.get('gg_token');
+    if (!token) return showMessage('เข้าสู่ระบบก่อนนะ', 'เข้าสู่ระบบด้วยบัญชีเดียวกับในเกม เพื่อดูบันทึกการผจญภัยของคุณ', 'account.html', 'เข้าสู่ระบบ');
+    r = await call('profile_get', { token: token });
+    owner = true;
+  }
+  if (!r || !r.ok) {
+    if (r && r.error === 'SESSION_EXPIRED') return showMessage('หมดเวลาเข้าสู่ระบบ', ERR.SESSION_EXPIRED, 'account.html', 'เข้าสู่ระบบ');
+    return showMessage(shareId ? 'ไม่พบโปรไฟล์' : 'โหลดไม่สำเร็จ', ERR[r && r.error] || ERR.SERVER, 'index.html', 'กลับหน้าหลัก');
+  }
+  P = r;
+  document.title = 'บันทึกการผจญภัยของ ' + r.name + ' · GO! GO! DUNGEONS!';
+  render();
+})();
+
+function showMessage(title, text, href, label) {
+  $('app').innerHTML = '<div class="panel center"><div class="px">' + esc(title) + '</div><p>' + esc(text) + '</p><a class="btn gold" href="' + href + '">' + esc(label) + '</a></div>';
+}
+
+function favourite() {
+  let best = null;
+  P.classes.forEach(function (c) { if (c.runs > 0 && (!best || c.runs > best.runs)) best = c; });
+  return best;
+}
+
+function render() {
+  const fav = favourite();
+  const runs = P.classes.reduce(function (a, c) { return a + c.runs; }, 0);
+  const wins = P.classes.reduce(function (a, c) { return a + c.wins; }, 0);
+  const seen = P.classes.reduce(function (a, c) { return a + c.seen; }, 0);
+  const total = P.classes.reduce(function (a, c) { return a + c.total; }, 0);
+  const deepest = Math.max(0, ...Object.keys(P.records).map(function (k) { return Number(P.records[k].stage || 0); }));
+  const golds = P.classes.filter(function (c) { return c.gold; }).length;
+  const live = P.in_run ? '<span class="chip live"><i></i>กำลังผจญภัยกับ' + esc(heroName(P.in_run)) + '</span>' : '';
+  let h = '';
+  h += '<section class="panel prof">'
+    + '<div class="portrait"><img src="' + heroImg(fav ? fav.id : 'warrior') + '" alt=""></div>'
+    + '<div><div class="pname">' + esc(P.name) + '</div>'
+    + '<div class="pmeta"><span>นักผจญภัยตั้งแต่ <b>' + date(P.first_run || P.joined) + '</b></span>'
+    + (P.play_days ? '<span>ออกผจญภัย <b>' + fmt(P.play_days) + '</b> วัน</span>' : '')
+    + (fav ? '<span>ฮีโร่คู่ใจ <b>' + esc(heroName(fav.id)) + '</b></span>' : '')
+    + (P.updated ? '<span>อัปเดต ' + ago(P.updated) + '</span>' : '') + '</div>'
+    + '<div class="chips">' + live
+    + '<span class="chip"><img src="assets/patch/remaster_diamond.png" alt="">สกินที่มี ' + fmt(P.skins) + '</span>'
+    + '<span class="chip"><img src="assets/patch/remaster_gold.png" alt="">คลาสสีทอง ' + golds + '/9</span></div></div>'
+    + (owner ? '<div class="owner"><div style="color:var(--muted);font-size:13px">คริสตัล</div><div class="crys"><img src="assets/crystal.png" alt="">' + fmt(P.crystals) + '</div></div>' : '')
+    + '</section>';
+  if (owner) {
+    h += '<section class="panel share"><div class="txt"><b>ลิงก์สาธารณะ</b>เปิดไว้แล้วใครมีลิงก์ก็ดูหน้านี้ได้ (ไม่แสดงอีเมลและคริสตัล)</div>'
+      + '<div class="toggle' + (P.public ? ' on' : '') + '" id="tg" role="switch" tabindex="0" onclick="toggleShare()"></div>'
+      + '<div class="link' + (P.public ? ' show' : '') + '" id="lk"><input id="lkv" readonly value="' + esc(shareUrl()) + '" onclick="this.select()"><a class="btn gold" onclick="copyLink()">คัดลอกลิงก์</a></div></section>';
+  }
+  if (!P.has_save && !runs) {
+    h += '<section class="panel center"><div class="px">ยังไม่มีบันทึก</div><p>' + (owner
+      ? 'เปิดเกมผ่าน Launcher แล้วเล่นสักรอบ ความคืบหน้าจะขึ้นมาที่นี่เอง'
+      : 'นักผจญภัยคนนี้ยังไม่ได้ออกเดินทาง') + '</p></section>';
+    $('app').innerHTML = h;
+    return;
+  }
+  h += '<section class="panel"><h2>ภาพรวม</h2><div class="tiles">'
+    + tile('assets/patch/sword.png', fmt(runs), 'รอบที่เล่น')
+    + tile('assets/patch/loot.png', fmt(wins), 'รอบที่ชนะ')
+    + tile('assets/patch/map_boss_skull.png', deepest, 'ด่านลึกสุด')
+    + tile('assets/patch/cards.png', seen + '<small>/' + total + '</small>', 'การ์ดที่พบ')
+    + tile('assets/patch/hero_medal.png', fmt(P.medals), 'เหรียญวีรชน')
+    + tile('assets/patch/scroll.png', fmt(P.tree), 'สกิลทรี')
+    + '</div></section>';
+  h += '<section class="panel"><h2>สถิติตามระดับความยาก</h2><div class="diffs">';
+  ['intern', 'investor', 'tycoon'].forEach(function (d) {
+    const r = P.records[d] || {};
+    const locked = d === 'tycoon' && !(P.unlocks && P.unlocks.tycoon);
+    h += '<div class="diff ' + d + (locked ? ' locked' : '') + '"><div class="hname">' + DIFF[d] + '<span>' + (r.runs ? fmt(r.runs) + ' รอบ' : '') + '</span></div>'
+      + '<dl><dt>ชนะ</dt><dd>' + fmt(r.wins) + '</dd><dt>ไปได้ไกลสุด</dt><dd>ด่าน ' + fmt(r.stage) + '</dd>'
+      + '<dt>มูลค่าสุทธิสูงสุด</dt><dd>' + money(r.net_worth) + '</dd><dt>ทำเป้าได้มากสุด</dt><dd>' + fmt(r.targets) + '</dd></dl>'
+      + (locked ? '<div class="lockmark">🔒 ชนะระดับนักลงทุนเพื่อปลดล็อก</div>' : '') + '</div>';
+  });
+  h += '</div></section>';
+  h += '<section class="panel"><h2>ฮีโร่ <small>การ์ดที่พบในสารานุกรม · รอบที่เล่น/ชนะ</small></h2><div class="classes">';
+  P.classes.forEach(function (c) {
+    const pct = c.total ? Math.round(100 * c.seen / c.total) : 0;
+    h += '<div class="cls' + (fav && fav.id === c.id ? ' fav' : '') + '">' + (fav && fav.id === c.id ? '<span class="favtag">คู่ใจ</span>' : '')
+      + '<div class="face"><img src="' + heroImg(c.id) + '" alt=""></div><div>'
+      + '<div class="hname">' + esc(heroName(c.id))
+      + (c.gold ? '<img class="badge" src="assets/patch/remaster_gold.png" title="ปลดล็อกสกินสีทองแล้ว" alt="">' : '')
+      + (c.diamonds ? '<img class="badge" src="assets/patch/remaster_diamond.png" title="สกินเพชร ' + c.diamonds + ' ใบ" alt="">' : '') + '</div>'
+      + '<div class="bar' + (pct === 100 ? ' full' : '') + '"><i data-w="' + pct + '"></i></div>'
+      + '<div class="sub"><span>การ์ด ' + c.seen + '/' + c.total + '</span><span>' + c.runs + ' รอบ · ชนะ ' + c.wins + '</span></div></div></div>';
+  });
+  h += '</div></section>';
+  h += '<div class="two"><section class="panel"><h2>การผจญภัยล่าสุด</h2><div class="runs">';
+  if (!P.recent.length) h += '<div class="empty">ยังไม่มีรอบที่เล่นจบ</div>';
+  P.recent.forEach(function (r) {
+    const where = r.h ? 'นรก' : r.a ? 'ห้วงลึก' : 'ด่าน ' + r.s;
+    h += '<div class="run ' + esc(r.o) + '"><img src="' + heroImg(r.c) + '" alt="">'
+      + '<div class="who">' + esc(heroName(r.c)) + '<small>' + ago(r.t) + '</small></div>'
+      + '<div class="c">' + esc(where) + '<small>' + esc(DIFF[r.d] || r.d) + '</small></div>'
+      + '<div class="c hide-s">' + money(r.w) + '<small>+' + fmt(r.m) + ' เหรียญ</small></div>'
+      + '<span class="tag ' + esc(r.o) + '">' + (RESULT[r.o] || r.o) + '</span></div>';
+  });
+  h += '</div></section>';
+  h += '<section class="panel"><h2>รูน</h2>';
+  if (P.unlocks && P.unlocks.runes) {
+    h += '<div class="runes" style="grid-template-columns:1fr">';
+    ['fury', 'insight', 'life'].forEach(function (id) {
+      const lv = Number((P.runes || {})[id] || 0);
+      let pips = '';
+      for (let i = 1; i <= 5; i++) pips += '<i' + (i <= lv ? ' class="on"' : '') + '></i>';
+      h += '<div class="rune' + (P.rune === id ? ' eq' : '') + '"><div class="gem ' + id + '"></div><div style="flex:1"><b>' + RUNE[id][0] + '</b>'
+        + (P.rune === id ? ' <span style="color:var(--gold);font-size:12px">· ใส่อยู่</span>' : '')
+        + '<div style="font-size:12px;color:var(--muted)">' + RUNE[id][1] + ' · เลเวล ' + lv + '</div><div class="pips">' + pips + '</div></div></div>';
+    });
+    h += '</div><div class="tiles" style="grid-template-columns:1fr 1fr;margin-top:12px">'
+      + tile('assets/patch/rune_dust.png', fmt(P.rune_dust), 'ผงรูน') + tile('assets/patch/brimstone.png', fmt(P.brimstone), 'กำมะถัน') + '</div>';
+  } else {
+    h += '<div class="empty">🔒 ยังไม่ได้ปลดล็อก: ไปให้ถึงซากรูนในห้วงลึกก่อน</div>'
+      + '<div class="tiles" style="grid-template-columns:1fr 1fr;margin-top:12px">' + tile('assets/patch/brimstone.png', fmt(P.brimstone), 'กำมะถัน') + tile('assets/patch/rune_dust.png', fmt(P.rune_dust), 'ผงรูน') + '</div>';
+  }
+  h += '</section></div>';
+  $('app').innerHTML = h;
+  document.querySelectorAll('.panel').forEach(function (p, i) { p.style.animationDelay = (i * 70) + 'ms'; });
+  setTimeout(function () { document.querySelectorAll('.bar i').forEach(function (b) { b.style.width = b.dataset.w + '%'; }); }, 300);
+}
+
+function tile(img, num, k) {
+  return '<div class="tile"><img src="' + img + '" alt=""><span class="num">' + num + '</span><div class="k">' + k + '</div></div>';
+}
+
+function shareUrl() {
+  return P && P.share_id ? location.origin + location.pathname + '?id=' + P.share_id : '';
+}
+
+async function toggleShare() {
+  const tg = $('tg');
+  tg.classList.add('busy');
+  const r = await call('profile_share', { token: store.get('gg_token'), on: !P.public });
+  tg.classList.remove('busy');
+  if (!r.ok) return toast(ERR[r.error] || ERR.SERVER);
+  P.public = r.public; P.share_id = r.share_id;
+  tg.classList.toggle('on', P.public);
+  $('lk').classList.toggle('show', P.public);
+  $('lkv').value = shareUrl();
+  toast(P.public ? 'เปิดลิงก์สาธารณะแล้ว' : 'ปิดลิงก์สาธารณะแล้ว');
+}
+
+function copyLink() {
+  const v = $('lkv').value;
+  (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast('คัดลอกลิงก์แล้ว'); })
+    .catch(function () { $('lkv').select(); document.execCommand('copy'); toast('คัดลอกลิงก์แล้ว'); });
+}
+</script>
+</body>
+</html>
