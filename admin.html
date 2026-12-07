@@ -196,7 +196,7 @@ function card(o) {
   const open = o.status === 'review' || o.status === 'pending' || o.status === 'expired';
   return '<div class="ord" id="o-' + o.id + '"><div class="slip" id="s-' + o.id + '" onclick="zoom(\'' + o.id + '\')">' + (o.has_slip ? 'กำลังโหลดสลิป…' : 'ยังไม่มีสลิป') + '</div><div>'
     + '<div class="row"><div><div class="id">' + esc(o.id) + '</div><span class="st" style="color:' + st[1] + '">' + st[0] + '</span>' + (o.first_x2 ? '<span class="x2">×2 ครั้งแรก</span>' : '') + '</div>'
-    + '<div class="price">฿' + fmt(o.price) + '</div></div>'
+    + '<div style="text-align:right"><div class="price">฿' + fmt(o.price) + '</div>' + (o.pay && Math.abs(o.pay - o.price) > 0.001 ? '<div class="note">ยอดโอน ฿' + Number(o.pay).toFixed(2) + '</div>' : '') + '</div></div>'
     + '<dl><dt>ได้รับ</dt><dd>' + esc(what(o)) + '</dd><dt>ผู้เล่น</dt><dd>' + esc(o.name) + ' · ' + esc(o.email) + '</dd>'
     + '<dt>สร้าง</dt><dd>' + when(o.time) + (o.submitted ? ' · ส่งสลิป ' + when(o.submitted) : '') + '</dd>'
     + (o.decided ? '<dt>ตัดสิน</dt><dd>' + when(o.decided) + ' · ' + esc(o.decided_by) + '</dd>' : '')
