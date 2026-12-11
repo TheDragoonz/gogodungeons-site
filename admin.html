@@ -99,6 +99,13 @@
   .why .chipbtn { font: inherit; font-size: 12px; background: rgba(255,255,255,.07); color: var(--muted); border: 1px solid var(--frame); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
   .note { color: var(--muted); font-size: 12.5px; }
   .empty { color: var(--muted); text-align: center; padding: 40px; grid-column: 1 / -1; }
+  .sms { background: rgba(0,0,0,.28); border: 1px solid var(--frame); border-radius: 14px; padding: 14px 16px; }
+  .sms .amt { font-family: 'SilverThai', monospace; font-size: 46px; line-height: .8; color: #fff3d6; }
+  .sms .txt { font-size: 12.5px; color: var(--muted); margin: 6px 0 10px; word-break: break-all; }
+  .cand { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--frame); font-size: 13.5px; }
+  .cand .btn { font-size: 20px; padding: 6px 12px 4px; white-space: nowrap; }
+  .manual { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .manual input { flex: 1; min-width: 140px; background: rgba(0,0,0,.35); border: 1px solid var(--frame); border-radius: 8px; color: var(--cream); font: inherit; font-size: 13px; padding: 6px 9px; text-transform: uppercase; }
   .lb { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; place-items: center; z-index: 90; cursor: zoom-out; }
   .lb.show { display: grid; } .lb img { max-width: 92vw; max-height: 92vh; border-radius: 8px; }
   @media (max-width: 640px) { .stats { grid-template-columns: 1fr 1fr; } .list { grid-template-columns: 1fr; } .ord { grid-template-columns: 110px 1fr; } .slip { width: 110px; height: 160px; } }
@@ -147,14 +154,15 @@ function shrink(file) {
 }
 const STATUS = { pending: ['รอชำระ', '#f2c14e'], review: ['รอตรวจสลิป', '#9fe2ff'], approved: ['สำเร็จ', '#8fd16a'],
   rejected: ['ไม่ผ่าน', '#ff9a8a'], expired: ['หมดอายุ', '#a08a70'], cancelled: ['ยกเลิก', '#a08a70'] };
-const ERR = { NO_ORDER: 'ไม่พบออเดอร์นี้ (ลิงก์ไม่ถูกต้อง)', ORDER_CLOSED: 'ออเดอร์นี้ปิดไปแล้ว', ORDER_EXPIRED: 'ออเดอร์หมดอายุแล้ว สร้างใหม่ในเกมได้เลย',
+const ERR = { NO_SMS: 'ไม่พบ SMS นี้ ลองรีเฟรช', NO_ORDER: 'ไม่พบออเดอร์นี้ (ลิงก์ไม่ถูกต้อง)', ORDER_CLOSED: 'ออเดอร์นี้ปิดไปแล้ว', ORDER_EXPIRED: 'ออเดอร์หมดอายุแล้ว สร้างใหม่ในเกมได้เลย',
   BAD_SLIP: 'ส่งรูปนี้ไม่ได้ ลองรูปอื่น', NOT_ADMIN: 'บัญชีนี้ไม่ใช่แอดมิน', SESSION_EXPIRED: 'หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่', SERVER: 'เซิร์ฟเวอร์มีปัญหา ลองใหม่อีกครั้ง' };
 function err(r) { return ERR[r && r.error] || ERR.SERVER; }
 
 const TOKEN = store.get('gg_token');
-const TABS = [['review', 'รอตรวจสลิป'], ['pending', 'ยังไม่จ่าย'], ['approved', 'อนุมัติแล้ว'], ['rejected', 'ไม่ผ่าน'], ['all', 'ทั้งหมด']];
+// 6.0.2: payments come in by themselves (bank SMS); the slip tab stays for old orders
+const TABS = [['pending', 'รอเงินเข้า'], ['approved', 'เติมแล้ว'], ['sms', 'SMS ไม่ตรงออเดอร์'], ['review', 'รอตรวจสลิป'], ['rejected', 'ไม่ผ่าน'], ['all', 'ทั้งหมด']];
 const REASONS = ['ยอดเงินไม่ตรง', 'ไม่พบยอดเงินเข้า', 'สลิปซ้ำ / ใช้ไปแล้ว', 'รูปไม่ชัด'];
-let tab = 'review', S = null, slips = {};
+let tab = 'pending', S = null, slips = {}, SMS = [];
 
 (async function () {
   if (!TOKEN) return page('<div class="panel center"><div class="px">เข้าสู่ระบบก่อน</div><p>ใช้บัญชีเกมที่อีเมลอยู่ใน ADMIN_EMAILS ใน Sheet</p><a class="btn gold" href="account.html">เข้าสู่ระบบ</a></div>');
@@ -165,25 +173,36 @@ let tab = 'review', S = null, slips = {};
 function page(h) { $('app').innerHTML = h; }
 
 async function load(quiet) {
-  const r = await call('admin_orders', { token: TOKEN, status: tab });
+  const r = await call('admin_orders', { token: TOKEN, status: tab === 'sms' ? 'none' : tab });
   if (!r.ok) {
     if (quiet) return;
     return page('<div class="panel center"><div class="px">' + (r.error === 'NOT_ADMIN' ? 'ไม่มีสิทธิ์' : 'โหลดไม่สำเร็จ') + '</div><p>' + esc(err(r)) + '</p><a class="btn gold" href="account.html">ไปหน้าบัญชี</a></div>');
   }
   S = r;
+  if (tab === 'sms') {
+    const m = await call('admin_sms', { token: TOKEN });
+    SMS = m.ok ? m.sms : [];
+  }
   render();
 }
 
 function render() {
   const st = S.stats;
   let h = '<div class="top"><h1>เติมคริสตัล · แอดมิน</h1><a class="btn ghost" onclick="load()">↻ รีเฟรช</a></div>'
-    + '<div class="stats"><div class="stat hot"><div class="k">รอตรวจสลิป</div><div class="v">' + st.review + '</div></div>'
+    + '<div class="stats"><div class="stat hot"><div class="k">SMS ไม่ตรงออเดอร์</div><div class="v">' + (st.sms || 0) + '</div></div>'
     + '<div class="stat"><div class="k">เงินเข้าวันนี้</div><div class="v">฿' + fmt(st.today) + '</div></div>'
     + '<div class="stat"><div class="k">เดือนนี้ (' + st.month_orders + ' ออเดอร์)</div><div class="v">฿' + fmt(st.month) + '</div></div>'
     + '<div class="stat"><div class="k">รวมทั้งหมด</div><div class="v">฿' + fmt(st.all) + '</div></div></div>'
     + '<div class="tabs">' + TABS.map(function (t) {
-        return '<button class="' + (t[0] === tab ? 'on' : '') + '" onclick="pick(\'' + t[0] + '\')">' + t[1] + (t[0] === 'review' && st.review ? '<span class="n">' + st.review + '</span>' : '') + '</button>';
-      }).join('') + '</div><div class="list">';
+        const n = t[0] === 'review' ? st.review : t[0] === 'sms' ? st.sms : t[0] === 'pending' ? st.pending : 0;
+        return '<button class="' + (t[0] === tab ? 'on' : '') + '" onclick="pick(\'' + t[0] + '\')">' + t[1] + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+      }).join('') + '</div>' + (TAB_NOTE[tab] ? '<p class="note" style="margin:-4px 0 12px">' + TAB_NOTE[tab] + '</p>' : '') + '<div class="list">';
+  if (tab === 'sms') {
+    if (!SMS.length) h += '<div class="empty">ไม่มี SMS ที่ค้างอยู่ ทุกยอดที่เข้ามาเจอออเดอร์แล้ว</div>';
+    SMS.forEach(function (m) { h += smsCard(m); });
+    page(h + '</div>');
+    return;
+  }
   if (!S.orders.length) h += '<div class="empty">ไม่มีรายการ</div>';
   S.orders.forEach(function (o) { h += card(o); });
   h += '</div>';
@@ -210,6 +229,44 @@ function card(o) {
 }
 
 function pick(t) { tab = t; load(); }
+
+const TAB_NOTE = {
+  pending: 'ออเดอร์ที่สร้างแล้วยังไม่มีเงินเข้า เมื่อผู้เล่นโอนตรงทุกสตางค์ ระบบจะเติมให้เองและย้ายไปแท็บ "เติมแล้ว"',
+  approved: 'ออเดอร์ที่ได้คริสตัลแล้ว (ระบบ SMS หรือแอดมินกด)',
+  sms: 'เงินเข้าบัญชีแล้วแต่ยอดไม่ตรงกับออเดอร์ไหนเลย (เช่น ผู้เล่นโอนไม่ตรงสตางค์) เลือกออเดอร์ที่ใช่แล้วกด "เติมให้ออเดอร์นี้"',
+};
+
+function smsCard(m) {
+  let h = '<div class="sms" id="m-' + m.row + '"><div class="row" style="display:flex;justify-content:space-between;gap:10px"><div><div class="amt">฿' + Number(m.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 }) + '</div>'
+    + '<div class="note">' + when(m.time) + ' · ' + esc(m.sender) + '</div></div>'
+    + '<a class="btn ghost" style="font-size:18px;padding:5px 10px 3px;align-self:flex-start" onclick="smsMatch(' + m.row + ', \'\', true)">ไม่ใช่ยอดเติมเงิน</a></div>'
+    + '<div class="txt">' + esc(m.text) + '</div>';
+  if (!m.orders.length) h += '<div class="note">ไม่เจอออเดอร์ที่ยอดใกล้เคียง พิมพ์เลขออเดอร์เองด้านล่าง</div>';
+  m.orders.forEach(function (o) {
+    const st = STATUS[o.status] || [o.status, '#ccc'];
+    h += '<div class="cand"><div><b style="color:var(--gold)">' + esc(o.id) + '</b> <span class="st" style="color:' + st[1] + '">' + st[0] + '</span><br>'
+      + esc(o.name) + ' · ' + esc(o.email) + '<br><span class="note">' + esc(what(o)) + ' · ราคา ฿' + fmt(o.price) + ' · ต้องโอน ฿' + Number(o.pay).toFixed(2) + ' · ' + when(o.time) + '</span></div>'
+      + '<a class="btn green" onclick="smsMatch(' + m.row + ', \'' + esc(o.id) + '\')">เติมให้ออเดอร์นี้</a></div>';
+  });
+  h += '<div class="manual"><input id="mi-' + m.row + '" placeholder="เลขออเดอร์ เช่น GG-XXXXXX"><a class="btn" style="font-size:20px;padding:6px 12px 4px" onclick="smsMatch(' + m.row + ', $(\'mi-' + m.row + '\').value)">เติม</a></div></div>';
+  return h;
+}
+
+async function smsMatch(row, id, dismiss) {
+  if (dismiss) { if (!confirm('SMS นี้ไม่ใช่ยอดเติมเงินของผู้เล่น ซ่อนจากรายการเลยใช่มั้ย?')) return; }
+  else {
+    id = String(id || '').trim().toUpperCase();
+    if (!id) return toast('ใส่เลขออเดอร์ก่อน');
+    if (!confirm('เติมคริสตัลให้ออเดอร์ ' + id + ' ด้วยยอดเงินนี้ใช่มั้ย?')) return;
+  }
+  const el = $('m-' + row);
+  el.querySelectorAll('.btn').forEach(function (b) { b.classList.add('busy'); });
+  const r = await call('admin_sms_match', { token: TOKEN, row: row, order_id: id, dismiss: !!dismiss });
+  if (!r.ok) { el.querySelectorAll('.btn').forEach(function (b) { b.classList.remove('busy'); }); return toast(err(r)); }
+  toast(r.already ? 'SMS นี้จัดการไปแล้ว' : dismiss ? 'ซ่อนแล้ว' : 'เติมแล้ว: ' + r.order_id + ' +' + fmt(r.crystals) + ' คริสตัล');
+  el.style.opacity = .3;
+  setTimeout(function () { load(true); }, 350);
+}
 
 async function showSlip(id) {
   const box = $('s-' + id);
