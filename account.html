@@ -330,6 +330,7 @@
         <div class="stat"><div class="k">สกินที่มี</div><div class="v" id="ac-skins">0</div></div>
       </div>
       <a class="btn gold record" href="record.html">📜 บันทึกการผจญภัย</a>
+      <a class="btn record" href="play/" style="margin-top:8px">▶ เล่นบนเว็บ</a>
       <p class="soon">เติมคริสตัลได้ในเกม: ร้านค้า → ปุ่ม + มุมขวาบน</p>
       <div class="divider"></div>
       <details>
@@ -609,6 +610,7 @@ window.google = { script: { run: (function () {
 
   function loggedIn(r) {
     store.set('gg_token', r.token);
+    if (/[?&]next=play/.test(location.search)) { location.href = 'play/'; return false; }
     showAccount(r.player);
     const c = $('card').getBoundingClientRect();
     burst(c.left + c.width / 2, c.top + 60, 40, ['#9fe2ff', '#ffffff', '#f2c14e', '#7fd8ff']);
