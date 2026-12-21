@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1797799167|36348309';
+const CACHE_VERSION = '1797846886|153609050';
 /** @type {string} */
 const CACHE_PREFIX = 'Go! Go! Dungeons-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
